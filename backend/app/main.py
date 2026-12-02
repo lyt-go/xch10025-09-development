@@ -10,6 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
 from app.routers import ROUTERS
+from app.routers.completion import project_router as completion_project_router
 from app.store import store
 
 app = FastAPI(title="野生动物追踪与研究系统", version="1.0.0")
@@ -35,6 +36,8 @@ def overview() -> dict[str, object]:
 
 
 # 资源路由含 /api/{module}，必须放在 health / overview 之后注册，
-# 否则固定路径会被动态路径抢先匹配。
+# 否则固定路径会被动态路径抢先匹配。专用路由器已在 routers/__init__ 中
+# 排在通用资源路由之前；合作项目嵌套别名路由器在此一并注册。
 for module in ROUTERS:
     app.include_router(module.router)
+app.include_router(completion_project_router)

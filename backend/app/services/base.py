@@ -1,9 +1,18 @@
 """模块服务基类：共享查询、登记、动作和统计骨架；支持跨模块数据验证。"""
 from __future__ import annotations
 
+from contextvars import ContextVar
 from typing import Any
 
 from app.store import store
+
+# 通用动作接口收到的完整 ActionPayload（含 values / case_no），
+# 供在 store.edit 事务内分派的领域服务读取，避免改变各服务 _run_action 签名。
+ACTION_PAYLOAD: ContextVar[Any] = ContextVar("action_payload", default=None)
+
+
+def current_action_payload() -> Any:
+    return ACTION_PAYLOAD.get()
 
 
 class BaseModuleService:
@@ -98,9 +107,13 @@ class BaseModuleService:
                     errors.append(f"{field_name}「{value}」状态为「{current_status}」，需要状态为「{allowed}」")
         return errors
 
-    def run_action(self, entry_id: int, action: str) -> tuple[dict[str, Any] | None, str]:
-        with store.edit(self.MODULE):
-            return self._run_action(entry_id, action)
+    def run_action(self, entry_id: int, action: str, payload: Any = None) -> tuple[dict[str, Any] | None, str]:
+        token = ACTION_PAYLOAD.set(payload)
+        try:
+            with store.edit(self.MODULE):
+                return self._run_action(entry_id, action)
+        finally:
+            ACTION_PAYLOAD.reset(token)
 
     def _run_action(self, entry_id: int, action: str) -> tuple[dict[str, Any] | None, str]:
         entry = store.find(self.MODULE, entry_id)

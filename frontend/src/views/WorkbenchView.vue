@@ -94,6 +94,14 @@
             >
               {{ action }}
             </button>
+            <RouterLink
+              v-if="meta.key === 'cooperation_project'"
+              class="link flow-entry-link"
+              :to="`/completion-flow?projectId=${row.id}`"
+              :data-testid="`goto-completion-flow-${row.id}`"
+            >
+              结题签收核验
+            </RouterLink>
           </td>
         </tr>
         <tr v-if="!rows.length">
@@ -160,7 +168,7 @@ const {
   createValues, createWarnings, expandedRow, currentRole, canCreate, crossRefs,
   stats, statusSummary, getRowRefs, toggleRowRefs, getAvailableActions,
   isWarnAction, isActionDisabled, onFieldChange, resetFilters, exportRows,
-  openCreate, submitCreate, runAction,
+  openCreate, submitCreate, runAction, reload,
 } = useWorkbench(() => props.moduleKey)
 </script>
 
@@ -246,6 +254,7 @@ const {
 .ref-status { color: #94a3b8; }
 .action-warn { color: #b42318 !important; }
 .action-disabled { opacity: 0.4; cursor: not-allowed; }
+.flow-entry-link { margin-left: 10px; text-decoration: underline; white-space: nowrap; font-size: 12px; }
 .field-warn { color: #b45309; font-weight: normal; }
 .legend-item { margin-right: 12px; color: #94a3b8; font-size: 12px; }
 .legend-active { color: #1f2937; font-weight: 500; }

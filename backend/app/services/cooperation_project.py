@@ -36,7 +36,19 @@ class CooperationProjectService(BaseModuleService):
                 return None, "请先填写参与人员"
 
         if action == "结题归档":
-            # 检查是否有研究成果产出
+            # 新增的结题签收勘误补验流程：若该项目已建立结题签收案卷（原结题号），
+            # 归档必须按发送簿里的实际正式签收核验，不能再走“有成果即可归档”的旧闸门。
+            # 流程写入复用当前 modules 编辑事务连接，保证与项目状态同提交。
+            from app.services.completion_flow import completion_flow_service
+
+            flow_case = completion_flow_service.case_for_project(entry_id)
+            if flow_case is not None:
+                from app.services.base import current_action_payload
+
+                return completion_flow_service.archive_via_project_action(
+                    entry, current_action_payload())
+
+            # 旧路径（尚未建立签收案卷的项目）：检查是否有研究成果产出
             research_rows = store.rows("research_output")
             has_output = any(r for r in research_rows
                              if manager in str(r.get("登记人", ""))

@@ -59,6 +59,7 @@ const navItems = [
   { label: "装备管理", path: "/equipment_mgmt" },
   { label: "公众宣教", path: "/public_education" },
   { label: "合作项目", path: "/cooperation_project" },
+  { label: "结题签收勘误", path: "/completion-flow" },
   { label: "数据分析", path: "/data_analysis" },
   { label: "年度总结", path: "/annual_summary" },
 ]

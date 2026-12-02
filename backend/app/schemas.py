@@ -29,3 +29,6 @@ class EntryPayload(BaseModel):
 class ActionPayload(BaseModel):
     action: str
     remark: str | None = None
+    # 结题归档等流程动作可携带业务键（如结题号）与附加参数（档案员等）。
+    case_no: str | None = None
+    values: dict[str, Any] = Field(default_factory=dict)
